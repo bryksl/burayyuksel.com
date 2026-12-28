@@ -544,8 +544,8 @@ window.SITE = {
     "en": "Media Archive System"
    },
    "kind": {
-    "tr": "TGA’nın fotoğraf, video ve belge arşivi",
-    "en": "TGA’s photo, video and document archive"
+    "tr": "Fotoğraf, video ve belge arşivi",
+    "en": "Photo, video and document archive"
    },
    "pen": "#7C4DD4",
    "host": "",
