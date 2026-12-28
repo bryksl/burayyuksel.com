@@ -242,14 +242,15 @@
   $('save').onclick = async function () {
     var sent = JSON.stringify(site); $('save').disabled = true; $('status').textContent = 'Yayınlanıyor…'; document.body.classList.add('sending');
     try { var no = await publish(); if (no) { status(); toast(no); } else { if (JSON.stringify(site) === sent) saved('Yayınlandı. Birkaç dakika içinde sitede görünür.'); else { base = sent; changed(); } } }
-    catch (e) { status(); toast((e.text || 'Yayınlanamadı.') + ' Değişiklikleriniz taslakta duruyor.'); if (e.code === 401) leave(); }
+    catch (e) { status(); toast((e.text || 'Yayınlanamadı.') + ' Değişiklikleriniz taslakta duruyor.'); if (e.code === 401) { leave(); help(e); } }
     document.body.classList.remove('sending');
   };
 
   // ---------- signing in ----------
   function recall() { try { return localStorage.getItem('panel-key') || sessionStorage.getItem('panel-key') || ''; } catch (e) { return ''; } }
   function forget() { key = ''; try { localStorage.removeItem('panel-key'); sessionStorage.removeItem('panel-key'); } catch (e) {} }
-  function leave() { forget(); document.body.classList.add('locked'); $('key').value = ''; $('key').focus(); }
+  function help(e) { $('help').hidden = !e || e.code !== 401 && e.code !== 403; } // the link to a new key only shows when the old one no longer works
+  function leave() { forget(); help(); document.body.classList.add('locked'); $('key').value = ''; $('key').focus(); }
   async function enter(k, keepIt) {
     key = k; await api('git/blobs', { content: 'panel', encoding: 'utf-8' }); // a loose blob proves that the key may write; it changes nothing on the site
     var now = await latest(); forget(); key = k; try { (keepIt ? localStorage : sessionStorage).setItem('panel-key', k); } catch (e) {}
@@ -259,10 +260,10 @@
   }
   $('login').onsubmit = async function (e) {
     e.preventDefault(); var k = $('key').value.trim(), b = $('enter'); if (!k) return $('key').focus();
-    b.disabled = true; b.textContent = 'Kontrol ediliyor…'; $('why').textContent = '';
-    try { await enter(k, $('remember').checked); $('key').value = ''; } catch (x) { key = ''; $('why').textContent = x.text || 'Giriş yapılamadı. Yeniden deneyin.'; }
+    b.disabled = true; b.textContent = 'Kontrol ediliyor…'; $('why').textContent = ''; help();
+    try { await enter(k, $('remember').checked); $('key').value = ''; } catch (x) { key = ''; $('why').textContent = x.text || 'Giriş yapılamadı. Yeniden deneyin.'; help(x); }
     b.disabled = false; b.textContent = 'Giriş yap';
   };
   $('leave').onclick = leave;
-  var known = recall(); if (known) { $('why').textContent = 'Giriş yapılıyor…'; enter(known, !!localStorage.getItem('panel-key')).then(function () { $('why').textContent = ''; }, function (x) { if (x.code === 401 || x.code === 403) forget(); key = ''; $('why').textContent = x.text || 'Giriş yapılamadı. Yeniden deneyin.'; }); }
+  var known = recall(); if (known) { $('why').textContent = 'Giriş yapılıyor…'; enter(known, !!localStorage.getItem('panel-key')).then(function () { $('why').textContent = ''; }, function (x) { if (x.code === 401 || x.code === 403) forget(); key = ''; $('why').textContent = x.text || 'Giriş yapılamadı. Yeniden deneyin.'; help(x); }); }
 })();
