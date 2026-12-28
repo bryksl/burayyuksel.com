@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' blob: data:; media-src 'self' blob:; connect-src https://api.github.com; frame-src 'self'; form-action 'none'; base-uri 'none'">
+<title>İçerik paneli — Buray Yüksel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500&display=swap" rel="stylesheet">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="admin.css">
+</head>
+<body data-view="edit" class="locked">
+<form id="login">
+  <p class="name">Buray Y<span class="u">u</span>ksel</p>
+  <h1>İçerik paneli</h1>
+  <label for="key">GitHub anahtarı</label>
+  <input type="password" id="key" autocomplete="current-password" spellcheck="false">
+  <label class="check"><input type="checkbox" id="remember" checked><span>Bu tarayıcıda hatırla</span></label>
+  <button type="submit" class="main" id="enter">Giriş yap</button>
+  <p id="why" role="alert"></p>
+  <p class="hint">Anahtarınız yoksa <a href="https://github.com/settings/personal-access-tokens/new?name=burayyuksel.com+panel&amp;description=Content+panel&amp;target_name=bryksl&amp;expires_in=366&amp;contents=write" target="_blank" rel="noopener">GitHub’da yeni bir anahtar oluşturun</a>. “Only select repositories” altında yalnızca burayyuksel.com deposunu seçin.</p>
+</form>
+<aside>
+  <p class="name">Buray Y<span class="u">u</span>ksel</p>
+  <nav id="nav" aria-label="Bölümler"></nav>
+  <button type="button" id="leave">Çıkış yap</button>
+</aside>
+<main>
+  <header id="head"></header>
+  <div id="form"></div>
+  <footer><p id="status" role="status"></p><button type="button" class="main" id="save">Yayınla</button></footer>
+</main>
+<section class="preview" aria-label="Önizleme">
+  <div class="bar">
+    <div class="seg" id="size"><button type="button" value="1440" aria-pressed="true">Masaüstü</button><button type="button" value="390" aria-pressed="false">Telefon</button></div>
+    <div class="seg" id="lang"><button type="button" value="tr" aria-pressed="true">TR</button><button type="button" value="en" aria-pressed="false">EN</button></div>
+  </div>
+  <div class="stage" id="stage"><iframe name="panel" id="frame" title="Site önizlemesi" src="index.html"></iframe></div>
+</section>
+<button type="button" class="swap" id="swap">Önizleme</button>
+<div id="toast" role="status"></div>
+<script src="content.js"></script>
+<script src="pencil.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>
