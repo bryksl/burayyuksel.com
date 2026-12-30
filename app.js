@@ -52,6 +52,8 @@
   // Home has two sides: Work shows, Index tells. The switch at the bottom turns the page over.
   // Asleep for now (Buray, 2026-12-30): set INDEX to true and the switch, the Index side and its footer link are back.
   var INDEX = false;
+  // Two short pen strokes in the middle of the photo's lower edge, running out of the print. Placed for this photo, so they stay away when the panel gets another one.
+  var DRAWN = true, HIS = /^(img\/)?buray-print-(tr|en)(\.jpg)?$/;
   function homePage(u) {
     var n = 0;
     function sheet(x, web) {
@@ -66,8 +68,8 @@
       return '<li>' + (go ? '<a' + go + at + '>' + inner + '</a>' : '<div' + at + '>' + inner + '</div>') + '</li>';
     }
     function list(title, rows) { return '<h2>' + title + '</h2><ul>' + rows.join('') + '</ul>'; }
-    var shot = S.prints[lang] || S.prints.tr || S.prints.en, photo = shot ? '<div class="print"><img src="' + src(shot) + '" width="960" height="1200" alt="' + esc(plain(u.hero)) + '"></div>' : '', apps = shown(S.projects), webs = shown(S.web);
-    return '<div class="view" id="works"><section class="hello">' + photo + '<h1><span>' + T(u.hero) + ' </span>' + T(u.hero2) + '</h1></section>' +
+    var shot = S.prints[lang] || S.prints.tr || S.prints.en, photo = shot ? '<div class="print"><img src="' + src(shot) + '" width="960" height="1200" alt="' + esc(plain(u.hero)) + '"></div>' : '', pen = DRAWN && HIS.test(shot || ''), apps = shown(S.projects), webs = shown(S.web);
+    return '<div class="view" id="works"><section class="hello' + (pen ? ' drawn' : '') + '">' + (pen ? photo.replace('</div>', '<img class="strokes" src="' + src('buray-cizgi', '.svg') + '" width="160" height="220" alt=""></div>') : photo) + '<h1><span>' + T(u.hero) + ' </span>' + T(u.hero2) + '</h1></section>' +
       '<section class="paper" id="work"><h2>' + T(u.works) + '</h2><div class="prints four">' + apps.map(function (p) { return sheet(p, false); }).join('') + '</div></section>' +
       '<section class="paper" id="web"><h2>' + T(u.webs) + '</h2><div class="prints three">' + webs.map(function (w) { return sheet(w, true); }).join('') + '</div></section></div>' + (!INDEX ? '' :
       '<div class="view" id="told"><section class="told"><div class="side">' + photo + '<div class="shown" aria-hidden="true"></div></div><div class="lists"><h1><span>' + T(u.hero) + ' </span>' + T(u.hero2) + '</h1>' +
