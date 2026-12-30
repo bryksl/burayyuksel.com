@@ -17,8 +17,8 @@ window.SITE = {
  ],
  "ui": {
   "work": {
-   "tr": "Uygulamalar",
-   "en": "Apps"
+   "tr": "İşler",
+   "en": "Work"
   },
   "webs": {
    "tr": "Web siteleri",
@@ -34,7 +34,7 @@ window.SITE = {
   },
   "hero": {
    "tr": "Ben Buray Yüksel.",
-   "en": "I’m Buray Yüksel."
+   "en": "I am Buray Yüksel."
   },
   "hero2": {
    "tr": "2014’ten beri dijital ürünler tasarlıyorum.",
@@ -65,12 +65,12 @@ window.SITE = {
    "en": "Next project"
   },
   "hi": {
-   "tr": "Merhaba, ben Buray.",
-   "en": "Hi, I’m Buray."
+   "tr": "Ben Buray.",
+   "en": "I’m Buray,"
   },
   "hi2": {
    "tr": "Ürün tasarımcısı ve Studio Arqon’un kurucusuyum.",
-   "en": "I’m a product designer and the founder of Studio Arqon."
+   "en": "a product designer and the founder of Studio Arqon."
   },
   "jobs": {
    "tr": "Deneyim",
@@ -87,6 +87,10 @@ window.SITE = {
   "title": {
    "tr": "Buray Yüksel — Ürün Tasarımcısı",
    "en": "Buray Yüksel — Product Designer"
+  },
+  "hello": {
+   "tr": "Merhaba",
+   "en": "Hello"
   }
  },
  "story": [
@@ -99,7 +103,7 @@ window.SITE = {
    "en": ""
   }
  ],
- "portrait": "buray",
+ "portrait": "buray-kesim",
  "jobs": [
   {
    "art": "arqon",
@@ -401,7 +405,8 @@ window.SITE = {
       ]
      }
     ]
-   }
+   },
+   "print": "arculo"
   },
   {
    "id": "rellum",
@@ -415,7 +420,8 @@ window.SITE = {
    },
    "pen": "#2340E0",
    "face": "ikon-rellum",
-   "logo": "logo-rellum"
+   "logo": "logo-rellum",
+   "print": ""
   },
   {
    "id": "imaginex",
@@ -500,7 +506,8 @@ window.SITE = {
       "item": "imaginex-duo"
      }
     ]
-   }
+   },
+   "print": "imaginex"
   },
   {
    "id": "goturkiye",
@@ -518,7 +525,8 @@ window.SITE = {
     "goturkiye"
    ],
    "face": "ikon-goturkiye",
-   "logo": ""
+   "logo": "",
+   "print": "goturkiye"
   }
  ],
  "web": [
@@ -535,7 +543,8 @@ window.SITE = {
    "pen": "#2F9A57",
    "host": "arculo.app",
    "img": "web-arculo",
-   "icon": "icon-arculo"
+   "icon": "icon-arculo",
+   "print": "web-arculo"
   },
   {
    "id": "arsiv",
@@ -910,7 +919,8 @@ window.SITE = {
      }
     ],
     "tall": true
-   }
+   },
+   "print": "arsiv-dosyalar"
   },
   {
    "id": "tga",
@@ -1023,7 +1033,8 @@ window.SITE = {
       ]
      }
     ]
-   }
+   },
+   "print": "tga-film"
   },
   {
    "id": "kesfet",
@@ -1159,7 +1170,8 @@ window.SITE = {
       ]
      }
     ]
-   }
+   },
+   "print": "kesfet-ana"
   },
   {
    "id": "kizkulesi",
@@ -1246,7 +1258,8 @@ window.SITE = {
       ]
      }
     ]
-   }
+   },
+   "print": "kiz-ana"
   },
   {
    "id": "galata",
@@ -1372,7 +1385,8 @@ window.SITE = {
       ]
      }
     ]
-   }
+   },
+   "print": "galata-ana"
   },
   {
    "id": "turkishgp",
@@ -1386,7 +1400,8 @@ window.SITE = {
    },
    "pen": "#E8542F",
    "host": "",
-   "icon": "icon-turkishgp"
+   "icon": "icon-turkishgp",
+   "print": "turkishgp"
   },
   {
    "id": "tastepeler",
@@ -1481,7 +1496,8 @@ window.SITE = {
       ]
      }
     ]
-   }
+   },
+   "print": "tas-gobeklitepe"
   },
   {
    "id": "bein",
@@ -1496,7 +1512,12 @@ window.SITE = {
    "pen": "#0F938C",
    "host": "",
    "img": "web-bein",
-   "icon": "icon-bein"
+   "icon": "icon-bein",
+   "print": "web-bein"
   }
- ]
+ ],
+ "prints": {
+  "tr": "buray-print-tr",
+  "en": "buray-print-en"
+ }
 };

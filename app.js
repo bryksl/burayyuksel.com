@@ -6,7 +6,7 @@
   var still = matchMedia('(prefers-reduced-motion: reduce)').matches, fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
   var lang; try { lang = localStorage.getItem('lang'); } catch (e) {}
   if (lang !== 'tr' && lang !== 'en') lang = 'en'; // English first; a visitor's own choice is remembered
-  var seed = 1, sizes, films;
+  var seed = 1, films;
 
   // A hand-drawn stroke with three takes; the takes only alternate while the pointer is on it.
   function ink(d, w, amp, step) {
@@ -30,27 +30,6 @@
     if (!f) return '<div class="phone ' + cls + '"><div class="screen empty"></div>' + frame() + '</div>';
     return '<div class="phone ' + cls + '" data-peek><div class="screen"><img src="' + src(f) + '" alt="' + alt + '">' + lens(f) + '</div>' + frame() + '</div>';
   }
-  // Home cards show no screens. An app = drawn phone with one picture and its logo; a website = a browser tab.
-  function face(p) {
-    return '<div class="phone"><div class="screen">' + (p.face ? '<img class="pic-main" src="' + src(p.face, '.webp') + '" alt="">' : '') + (p.logo ? '<img class="logo" src="' + src(p.logo, '.webp') + '" alt="' + T(p.name) + '">' : '<b>' + T(p.name) + '</b>') + '</div>' +
-      frame().replace('</svg>', '<g class="island">' + ink(D.line(160, 34, 230, 34), 25, 1.2, 12) + '</g></svg>') + '</div>';
-  }
-  function tab(w) {
-    return '<div class="tab"><span class="tab-name">' + (w.icon ? '<img src="' + src(w.icon, '.webp') + '" alt="">' : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M3 12h18M12 3c-6 5-6 13 0 18c6-5 6-13 0-18"/></svg>') + '<b>' + T(w.name) + '</b><svg class="close" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7L17 17M17 7L7 17"/></svg></span></div>';
-  }
-  // Draws the browser window around its tab. CSS sets the sizes; this follows them, so it runs again on resize.
-  function drawTab(el) {
-    var n = el.querySelector('.tab-name'), W = el.clientWidth, H = el.clientHeight + 30, a = n.offsetLeft, b = a + n.offsetWidth, t = n.offsetTop, y = t + n.offsetHeight, m = (t + y) / 2, d = a > 70 ? 5 : 4, old = el.querySelector('.edge'); if (old) old.remove();
-    var back = seed; seed = el.seed = el.seed || seed + 40;
-    var box = 'M0 ' + H + 'V22Q0 0 22 0H' + (W - 22) + 'Q' + W + ' 0 ' + W + ' 22V' + H, bar = 'M0 ' + y + 'H' + (a - 11) + 'Q' + a + ' ' + y + ' ' + a + ' ' + (y - 11) + 'V' + (t + 13) + 'Q' + a + ' ' + t + ' ' + (a + 13) + ' ' + t + 'H' + (b - 13) + 'Q' + b + ' ' + t + ' ' + b + ' ' + (t + 13) + 'V' + (y - 11) + 'Q' + b + ' ' + y + ' ' + (b + 11) + ' ' + y + 'H' + W;
-    // the address bar starts in the middle of its lower edge, where the seam of a closed line shows least
-    var g = a / 4.6, l = Math.max(13, g * .9), u = y + (y - t) * .3, h = (y - t) * .66, k = h / 2, w = u + h, pill = 'M' + W / 2 + ' ' + w + 'H' + (l + k) + 'A' + k + ' ' + k + ' 0 0 1 ' + (l + k) + ' ' + u + 'H' + (W - l - k) + 'A' + k + ' ' + k + ' 0 0 1 ' + (W - l - k) + ' ' + w + 'H' + W / 2;
-    var frame = ink(box, 5, 1.5, 24), line = ink(bar, 4, 1.2, 22), fill = function (p, k, end) { return p.replace('<path', '<path class="' + k + '"').replace(/(M[^|"]+)/g, '$1' + end); };
-    el.insertAdjacentHTML('afterbegin', '<svg class="edge" width="' + W + '" height="' + H + '" aria-hidden="true">' + fill(frame, 'strip', 'Z') + fill(line, 'sheet', 'V' + H + 'H0Z') + line + frame +
-      (a > 40 ? ink(D.circle(g * 1.25, m, d) + D.circle(g * 2.2, m, d) + D.circle(g * 3.15, m, d), 3, .5, 5) : '') + ink(pill, 3, .6, 26) + '</svg>');
-    seed = back;
-  }
-
   function win(f, cls, alt, tall) {
     var H = tall ? 899 : 756;
     return '<div class="win ' + cls + (tall ? ' tall' : '') + '"' + (f ? ' data-peek' : '') + '><div class="screen' + (f ? '' : ' empty') + '">' + (f ? '<img src="' + src(f) + '" alt="' + alt + '">' + lens(f) : '') + '</div><svg class="line" viewBox="0 0 1280 ' + H + '" aria-hidden="true">' +
@@ -59,14 +38,74 @@
 
   function shown(list) { return list.filter(function (x) { return !x.hidden; }); }
   function link(x) { return 'project.html?p=' + encodeURIComponent(x.id); }
+  function plain(v) { return typeof v === 'string' ? v : v[lang] || v.tr; }
+  // Home has two sides: Work shows, Index tells. The switch at the bottom turns the page over.
+  // Asleep for now (Buray, 2026-12-30): set INDEX to true and the switch, the Index side and its footer link are back.
+  var INDEX = false;
   function homePage(u) {
-    function tile(x, inner) {
-      var c = pen(x) + '>';
-      return (x.detail ? '<a class="tile" data-draw href="' + link(x) + '"' + c + inner + '</a>' : x.host ? '<a class="tile" data-draw href="' + url(x.host) + '" target="_blank" rel="noopener"' + c + inner + '</a>' : '<div class="tile" data-draw' + c + inner + '</div>') + '<p>' + T(x.kind) + '</p></article>';
+    var n = 0;
+    function sheet(x, web) {
+      var go = to(x), name = plain(x.name);
+      n += 1;
+      var inner = '<span class="dev ' + (web ? 'mac' : 'iph') + (x.print ? '' : ' plate') + '"><span class="glass">' + (x.print || x.logo ? '<img src="' + (x.print ? src(x.print) : src(x.logo, '.webp')) + '" alt="">' : '') + '</span></span>' +
+        window.Marker(web && x.id === 'arculo' ? 'box' : x.id, n * 13) + '<h3>' + esc(name) + '</h3><p>' + esc(what(x)) + '</p>';
+      return '<article id="' + (web ? 'web-' : '') + esc(x.id) + '">' + (go ? '<a class="sheet"' + go + '>' + inner + '</a>' : '<div class="sheet">' + inner + '</div>') + '</article>';
     }
-    return '<section class="intro"><h1>' + T(u.hero) + ' <span>' + T(u.hero2) + '</span></h1>' + (T(u.bio) || T(u.bio2) ? '<p>' + T(u.bio) + ' ' + T(u.bio2) + '</p>' : '') + '</section>' +
-      '<section class="work" id="work"><h2>' + T(u.works) + '</h2><div class="grid">' + shown(S.projects).map(function (p) { return '<article id="' + esc(p.id) + '">' + tile(p, face(p)); }).join('') + '</div></section>' +
-      '<section class="work web" id="web"><h2>' + T(u.webs) + '</h2><div class="grid">' + shown(S.web).map(function (w) { return '<article id="web-' + esc(w.id) + '">' + tile(w, tab(w)); }).join('') + '</div></section>';
+    function row(x, web) {
+      var go = to(x), inner = '<b>' + esc(plain(x.name)) + '</b><span>' + esc(what(x)) + '</span>', at = ' data-of="' + (web ? 'web-' : '') + esc(x.id) + '"';
+      return '<li>' + (go ? '<a' + go + at + '>' + inner + '</a>' : '<div' + at + '>' + inner + '</div>') + '</li>';
+    }
+    function list(title, rows) { return '<h2>' + title + '</h2><ul>' + rows.join('') + '</ul>'; }
+    var shot = S.prints[lang] || S.prints.tr || S.prints.en, photo = shot ? '<div class="print"><img src="' + src(shot) + '" width="960" height="1200" alt="' + esc(plain(u.hero)) + '"></div>' : '', apps = shown(S.projects), webs = shown(S.web);
+    return '<div class="view" id="works"><section class="hello">' + photo + '<h1><span>' + T(u.hero) + ' </span>' + T(u.hero2) + '</h1></section>' +
+      '<section class="paper" id="work"><h2>' + T(u.works) + '</h2><div class="prints four">' + apps.map(function (p) { return sheet(p, false); }).join('') + '</div></section>' +
+      '<section class="paper" id="web"><h2>' + T(u.webs) + '</h2><div class="prints three">' + webs.map(function (w) { return sheet(w, true); }).join('') + '</div></section></div>' + (!INDEX ? '' :
+      '<div class="view" id="told"><section class="told"><div class="side">' + photo + '<div class="shown" aria-hidden="true"></div></div><div class="lists"><h1><span>' + T(u.hero) + ' </span>' + T(u.hero2) + '</h1>' +
+      list(T(u.works), apps.map(function (p) { return row(p, false); })) + list(T(u.webs), webs.map(function (w) { return row(w, true); })) +
+      list(T(u.jobs), S.jobs.map(function (j) { return '<li><div><b>' + esc(plain(j.place)) + '</b><span>' + esc(plain(j.role)) + '<i>' + esc(plain(j.years)) + '</i></span></div></li>'; })) + '</div></section></div>');
+  }
+  function to(x) { var h = x.detail ? link(x) : x.host ? url(x.host) : ''; return h ? ' href="' + h + '"' + (x.detail ? '' : ' target="_blank" rel="noopener"') : ''; }
+  function what(x) { var name = plain(x.name); return plain(x.kind).split(' · ').filter(function (k) { return k !== name; }).join(' · '); }
+  function turn(stay) {
+    var index = location.hash === '#index'; if (page !== 'home' || !INDEX) return;
+    document.getElementById('works').hidden = index; document.getElementById('told').hidden = !index;
+    document.querySelectorAll('.switch a').forEach(function (a, i) { if (!!i === index) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+    if (!stay) scrollTo({ top: 0, behavior: 'instant' });
+  }
+  // phones: the links sit behind three marker strokes and open as a full sheet of paper
+  // small signs in front of the links, 24 by 24, from the same pen
+  var ICONS = { work: 'M7 2.5H16Q18 2.5 18 4.5V19.5Q18 21.5 16 21.5H7Q5 21.5 5 19.5V4.5Q5 2.5 7 2.5M10 18.3H13', me: 'M11.5 3.2Q15.6 3.2 15.6 7.5Q15.6 11.8 11.5 11.8Q7.4 11.8 7.4 7.5Q7.4 3.2 11.5 3.2M3.5 21Q4.2 14.8 11.5 14.8Q18.8 14.8 19.6 21', contact: 'M2.5 5H21.5V18.8H2.5V5L12 12.8L21.5 5', lang: 'M12 2.8Q21 2.8 21 12Q21 21.2 12 21.2Q3 21.2 3 12Q3 2.8 12 2.8M12 2.8Q7.3 7 7.3 12Q7.3 17 12 21.2Q16.7 17 16.7 12Q16.7 7 12 2.8M3.2 12H20.8' };
+  function icon(k) { return '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">' + ink(ICONS[k], 2, .35, 4) + '</svg>'; }
+  function menuWire() {
+    var b = document.querySelector('.burger'), nav = document.getElementById('menu'), root = document.documentElement;
+    function set(on) {
+      b.setAttribute('aria-expanded', on); root.classList.toggle('menu-open', on); document.getElementById('top').inert = on;
+      b.setAttribute('aria-label', lang === 'tr' ? (on ? 'Menüyü kapat' : 'Menüyü aç') : on ? 'Close menu' : 'Open menu');
+    }
+    b.onclick = function () { set(b.getAttribute('aria-expanded') !== 'true'); };
+    document.querySelectorAll('header a').forEach(function (a) { a.addEventListener('click', function () { set(false); }); });
+    // the menu that stands still on wide screens marks Contact while the last section fills the screen
+    if (menuWire.end) menuWire.end.disconnect(); menuWire.end = new IntersectionObserver(function (es) { nav.classList.toggle('at-end', es[es.length - 1].isIntersecting); }, { rootMargin: '-45% 0px -45% 0px' }); menuWire.end.observe(document.getElementById('contact'));
+    set(false); menuWire.close = function () { if (root.classList.contains('menu-open')) { set(false); return b; } };
+    if (menuWire.on) return; menuWire.on = 1;
+    addEventListener('keydown', function (e) { var was = e.key === 'Escape' && menuWire.close(); if (was) was.focus(); });
+    addEventListener('pageshow', function () { menuWire.close(); });
+    matchMedia('(min-width: 761px)').addEventListener('change', function () { menuWire.close(); });
+  }
+  function switchWire() {
+    var bar = document.querySelector('.switch'), end = document.getElementById('contact');
+    if (bar) new IntersectionObserver(function (es) { bar.classList.toggle('away', es[0].isIntersecting); }, { rootMargin: '0px 0px -60px 0px' }).observe(end);
+    if (page !== 'home') return;
+    if (bar) bar.querySelectorAll('a').forEach(function (a, i) { a.onclick = function (e) { e.preventDefault(); var h = i ? '#index' : ''; if (location.hash !== h) history.pushState(null, '', location.pathname + location.search + h); turn(); }; });
+    turn(true); if (!wire.on) { wire.on = 1; addEventListener('popstate', function () { turn(); }); }
+    // colour follows the pointer; on a touch screen it follows the middle of the screen
+    if (!fine) { var mid = new IntersectionObserver(function (es) { es.forEach(function (e) { e.target.closest('.sheet').classList.toggle('lit', e.isIntersecting); }); }, { rootMargin: '-30% 0px -45% 0px' }); document.querySelectorAll('.prints .dev').forEach(function (m) { mid.observe(m); }); return; }
+    if (!INDEX) return; var side = document.querySelector('.side'), box = side.querySelector('.shown');
+    document.querySelectorAll('.lists [data-of]').forEach(function (r) {
+      function on() { var d = document.getElementById(r.dataset.of).querySelector('.dev'); box.innerHTML = ''; box.appendChild(d.cloneNode(true)); side.classList.add('on'); }
+      function off() { side.classList.remove('on'); }
+      r.addEventListener('pointerenter', on); r.addEventListener('pointerleave', off); r.addEventListener('focus', on); r.addEventListener('blur', off);
+    });
   }
 
   // ---------- about: one blue line runs down the page and draws every stop ----------
@@ -82,9 +121,25 @@
     browser: { fill: '#DCE7D3', shape: rr(46, 64, 228, 166, 14), d: 'M160 0V64' + rr(46, 64, 228, 166, 14) + 'M46 92H274' + c(62, 78, 4) + c(78, 78, 4) + c(94, 78, 4) + rr(64, 108, 192, 58, 6) + 'M80 128H150M80 144H124M208 148L222 124L238 148ZM64 184H116V212H64ZM134 184H186V212H134ZM204 184H256V212H204ZM160 230V300' },
     computer: { fill: '#ECE7DB', shape: rr(82, 50, 156, 124, 14), d: 'M160 0V50' + rr(82, 50, 156, 124, 14) + rr(98, 66, 124, 84, 8) + 'M112 90L126 102L112 114M134 114H160M140 174V190H180V174' + rr(66, 190, 188, 34, 8) + 'M82 207H150M206 207H238' }
   };
+  // Buray cut out of his photo, a wide marker down one side, and what flies around him: x, y (percent of the stage), size, turn.
+  // Letters: the first word of the page. merhaba flies around him and the headline goes on with "Ben Buray." The word comes from the panel.
+  // Loose on purpose: near and far, large and small, more on the left than on the right; but each side reads downwards, first the left (mer, he), then the right (haba, llo). The two l of hello stay a pair, apart they read as two strokes.
+  var SPOTS = { 7: [[-6, 6, 2, -12], [13, 27, 1.35, 15], [2, 55, 1.75, -9], [67, -1, 1.95, -15], [80, 16, 1.25, 16], [95, 25, 2.05, 7], [98, 63, 1.45, -14]], 5: [[-5, 15, 2.15, -15], [6, 53, 1.75, 15], [72.5, 4, 1.85, -12], [77, 7, 2.2, -5], [98, 56, 1.6, 12]] };
+  // another word of the panel: the first letters down the left side, the rest down the right
+  function spots(n) {
+    if (SPOTS[n]) return SPOTS[n];
+    var k = Math.round(n * .43), out = [];
+    for (var i = 0; i < n; i++) { var left = i < k, m = left ? k : n - k, j = left ? i : i - k, y = m > 1 ? j / (m - 1) : 0; out.push([left ? (j % 2 ? 12 : -5) : 67 + 31 * y, (left ? 6 : 0) + (left ? 50 : 62) * y, [1.95, 1.35, 1.7][i % 3], i % 2 ? 13 : -12]); }
+    return out;
+  }
+  function around(u) {
+    var word = plain(u.hello).toLocaleLowerCase(lang).replace(/[^\p{L}]/gu, '').split('').slice(0, 10), at = spots(word.length);
+    return '<div class="stand">' + (S.portrait ? '<img src="' + src(S.portrait, '.webp') + '" width="1290" height="1466" alt="Buray Yüksel">' : '') + '<div class="fly" aria-hidden="true">' + word.map(function (l, i) {
+      var p = at[i]; return '<span style="--x:' + p[0] + ';--y:' + p[1] + ';--s:' + p[2] + ';--r:' + p[3] + 'deg;--d:' + (-i * 1.7).toFixed(1) + 's;--t:' + (6 + i * 37 % 5) + 's">' + esc(l) + '</span>'; }).join('') + '</div></div>';
+  }
   function aboutPage(u) {
-    return '<section class="me"><div><h1>' + T(u.hi) + ' <span>' + T(u.hi2) + '</span></h1>' + S.story.filter(function (p) { return T(p); }).map(function (p) { return '<p>' + T(p) + '</p>'; }).join('') + '</div>' +
-        (S.portrait ? '<div class="portrait"><div class="screen"><img src="' + src(S.portrait) + '" alt="Buray Yüksel"></div><svg class="line" viewBox="0 0 400 500" aria-hidden="true">' + ink(D.rr(4, 4, 392, 492, 30), 5.5, 2.4, 36) + '</svg></div>' : '') + '</section>' +
+    return '<section class="me"><div><h1>' + (plain(u.hello) ? '<i class="said">' + T(u.hello) + '.</i> ' : '') + T(u.hi) + ' <span>' + T(u.hi2) + '</span></h1>' + S.story.filter(function (p) { return T(p); }).map(function (p) { return '<p>' + T(p) + '</p>'; }).join('') + '</div>' +
+        around(u) + '</section>' + '<svg class="ground" viewBox="0 0 1600 20" preserveAspectRatio="xMinYMid slice" aria-hidden="true">' + ink('M-120 10H1720', 6, 2.4, 60) + ink('M5 10H1720', 6, 2.4, 60) + '</svg>' +
       '<section class="path"><h2>' + T(u.jobs) + '</h2><ol>' + S.jobs.map(function (j, i) {
         var a = ART[j.art] || ART.browser, last = i === S.jobs.length - 1; // the line stops at the last drawing
         return '<li><p class="years">' + T(j.years) + '</p><svg class="stop" viewBox="0 0 320 300" aria-hidden="true"><path class="fill" fill-rule="evenodd" d="' + a.shape + '" fill="' + a.fill + '" transform="translate(9 9)"/>' + a.d.match(/M[^M]+/g).filter(function (d) { return !last || !/^M160 \d+V300$/.test(d); }).map(function (d) { return ink(d, 4, 1.3, 14).replace('/>', ' pathLength="1"/>'); }).join('') + '</svg>' +
@@ -130,9 +185,13 @@
     var u = S.ui; find(); document.documentElement.lang = lang;
     var by = ' — Buray Yüksel'; document.title = one ? (typeof item.name === 'string' ? item.name : item.name[lang]) + by : page === 'about' ? u.me[lang] + by : u.title[lang];
     var home = page === 'home', base = home ? '' : 'index.html';
-    app.innerHTML = '<header><a class="name" href="' + (base || '#top') + '" aria-label="Buray Yüksel">Buray Y<span class="u">u</span>ksel</a><nav><a class="nav-apps" href="' + base + '#work">' + T(u.work) + '</a><a class="nav-web" href="' + base + '#web">' + T(u.webs) + '</a><a href="about.html"' + (page === 'about' ? ' aria-current="page"' : '') + '>' + T(u.me) + '</a><a class="nav-contact" href="#contact">' + T(u.contact) + '</a><button type="button" id="lang">' + (lang === 'tr' ? 'EN' : 'TR') + '</button></nav></header>' +
+    var under = '<svg class="under" viewBox="0 0 200 12" preserveAspectRatio="none" aria-hidden="true">' + ink('M3 6H197', 4.5, 1.6, 30) + '</svg>'; // marks the open page, in the phone menu only
+    app.innerHTML = '<header><a class="name" href="' + (base || '#top') + '">Buray Yüksel</a>' +
+        '<button type="button" class="burger" aria-expanded="false" aria-controls="menu"><svg viewBox="0 0 34 28" aria-hidden="true">' + ink('M4 5H30', 3.4, .8, 9) + ink('M4 14H25', 3.4, .8, 9) + ink('M4 23H29', 3.4, .8, 9) + '</svg></button>' +
+        '<nav id="menu"><a class="only-menu" href="' + base + '#work"' + (home ? ' aria-current="page"' : '') + '>' + icon('work') + T(u.work) + under + '</a><a href="about.html"' + (page === 'about' ? ' aria-current="page"' : '') + '>' + icon('me') + T(u.me) + under + '</a><a class="nav-contact" href="#contact">' + icon('contact') + T(u.contact) + under + '</a>' +
+        '<button type="button" id="lang" aria-label="' + (lang === 'tr' ? 'English' : 'Türkçe') + '">' + icon('lang') + '<span>' + (lang === 'tr' ? 'EN' : 'TR') + '</span><span class="only-menu">' + (lang === 'tr' ? 'English' : 'Türkçe') + '</span></button></nav></header>' +
       '<main id="top"' + (one ? pen(item) : '') + '>' + (home ? homePage(u) : one ? projectPage(u) : page === 'about' ? aboutPage(u) : '') +
-      '<section class="end" id="contact"><h2>' + T(u.cta) + '</h2><div><a href="mailto:' + esc(S.email) + '">' + esc(S.email) + '</a><p>' + S.links.map(function (l) { return '<a href="' + url(l.url) + '" target="_blank" rel="noopener">' + esc(l.name) + '</a>'; }).join('') + '</p></div></section></main>';
+      '<section class="end" id="contact"><div class="last"><div><h2>' + T(u.cta) + '</h2><a class="mail" href="mailto:' + esc(S.email) + '">' + esc(S.email) + '</a></div><nav class="pages"><a href="' + (base || 'index.html') + '">' + T(u.work) + '</a>' + (INDEX ? '<a href="' + base + '#index">Index</a>' : '') + '<a href="about.html">' + T(u.me) + '</a></nav><nav>' + S.links.map(function (l) { return '<a href="' + url(l.url) + '" target="_blank" rel="noopener">' + esc(l.name) + '</a>'; }).join('') + '</nav></div><canvas class="field" aria-hidden="true"></canvas></section></main>' + (!INDEX ? '' : '<div class="switch"><a href="' + (base || 'index.html') + '">' + T(u.work) + '</a><a href="' + base + '#index">Index</a></div>');
     document.getElementById('lang').onclick = function () { lang = lang === 'tr' ? 'en' : 'tr'; if (framed) parent.postMessage({ type: 'lang', lang: lang }, '*'); else try { localStorage.setItem('lang', lang); } catch (e) {} render(); };
     wire();
   }
@@ -160,9 +219,7 @@
       var n = 0, timer;
       return { on: function () { if (!timer && !still) timer = setInterval(function () { n = (n + 1) % 3; el.querySelectorAll('[data-k]').forEach(function (p) { p.setAttribute('d', p.getAttribute('data-k').split('|')[n]); }); }, 260); }, off: function () { clearInterval(timer); timer = 0; } };
     }
-    if (sizes) sizes.disconnect(); sizes = new ResizeObserver(function (es) { es.forEach(function (e) { drawTab(e.target); }); });
-    document.querySelectorAll('.tab').forEach(function (t) { sizes.observe(t); drawTab(t); });
-    if (document.fonts) document.fonts.ready.then(function () { document.querySelectorAll('.tab').forEach(drawTab); });
+    menuWire(); switchWire(); window.Field(document.querySelector('.field'));
     if (fine) document.querySelectorAll('[data-draw]').forEach(function (el) { var a = alive(el); el.addEventListener('pointerenter', a.on); el.addEventListener('pointerleave', a.off); });
     document.querySelectorAll('[data-peek]').forEach(function (el) {
       var scr = el.querySelector('.screen'), a = alive(el);
@@ -194,5 +251,5 @@
     }, true);
     parent.postMessage({ type: 'ready', page: page, id: id }, '*');
   }
-  if (location.hash) { var target = document.getElementById(location.hash.slice(1)); if (target) target.scrollIntoView(); }
+  if (location.hash && location.hash !== '#index') { var target = document.getElementById(location.hash.slice(1)); if (target) target.scrollIntoView(); }
 })();

@@ -7,7 +7,7 @@
   var PARTS = { phones: 'Telefon ekranları', win: 'Masaüstü ekranı', pages: 'Yan yana sayfalar', image: 'Geniş görsel', video: 'Kısa video', cards: 'Dönen kartlar', styles: 'Stil sırası', box: 'Açılan kutu', fold: 'Katlanan telefon', tags: 'Etiketli fotoğraf', find: 'Fotoğraf arama', share: 'Paylaşım formu' };
   var STOPS = [['arqon', 'Studio Arqon logosu'], ['tower', 'Telefonda kule'], ['tv', 'Televizyon'], ['phone', 'Uygulama ekranı'], ['bottle', 'Şişe'], ['browser', 'Web sayfası'], ['computer', 'Eski bilgisayar']];
   // w x h = exact crop from the top; max = longest side; line = also draw it in pencil
-  var KIND = { phone: { w: 780, h: 1696, line: 720 }, win: { w: 1600, h: 850, line: 1280 }, tall: { w: 1600, h: 1030, line: 1280 }, page: { wide: 900, line: 640, ar: '1/2' }, fold: { w: 1000, h: 1454, line: 1000 }, form: { w: 1000, h: 1644 }, portrait: { w: 960, h: 1200 }, full: { max: 2000 }, photo: { max: 1200 }, cut: { max: 900, cut: true }, face: { max: 900, cut: true, ar: '1/1' }, logo: { max: 900, cut: true, ar: '2/1' }, icon: { max: 128, cut: true, ar: '1/1' } };
+  var KIND = { phone: { w: 780, h: 1696, line: 720 }, win: { w: 1600, h: 850, line: 1280 }, tall: { w: 1600, h: 1030, line: 1280 }, page: { wide: 900, line: 640, ar: '1/2' }, fold: { w: 1000, h: 1454, line: 1000 }, form: { w: 1000, h: 1644 }, portrait: { w: 960, h: 1200 }, screen: { w: 780, h: 1696 }, desk: { w: 1600, h: 960 }, figure: { max: 1466, cut: true, ar: '1290/1466' }, full: { max: 2000 }, photo: { max: 1200 }, cut: { max: 900, cut: true }, face: { max: 900, cut: true, ar: '1/1' }, logo: { max: 900, cut: true, ar: '2/1' }, icon: { max: 128, cut: true, ar: '1/1' } };
   var ICON = { up: 'M8 13V3M4 7l4-4 4 4', down: 'M8 3v10M4 9l4 4 4-4', del: 'M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.6 8.5h5.8l.6-8.5', gone: '' };
 
   // ---------- small DOM helpers ----------
@@ -41,7 +41,7 @@
   }
   function thumb(path) { return urls[path] || path; }
   function pic(o, k, kind, label, name, remove) {
-    var K = KIND[kind], wide = kind === 'win' || kind === 'tall' || kind === 'full', ext = K.cut ? '.webp' : '.jpg', w = el('div', { className: 'pic' }); w.style.width = wide ? '100%' : '118px';
+    var K = KIND[kind], wide = kind === 'win' || kind === 'desk' || kind === 'tall' || kind === 'full', ext = K.cut ? '.webp' : '.jpg', w = el('div', { className: 'pic' }); w.style.width = wide ? '100%' : '118px';
     var inp = el('input', { type: 'file', accept: 'image/*', hidden: true }), drop = el('button', { type: 'button', className: 'drop' + (K.cut ? ' cut' : ''), 'aria-label': label + ': görsel seç' });
     drop.style.aspectRatio = K.ar || K.w ? K.ar || K.w + '/' + K.h : wide ? '16/9' : '3/4';
     drop.append(o[k] ? el('img', { src: thumb('img/' + o[k] + ext), alt: '' }) : el('span', { text: 'Görsel seç' }));
@@ -110,21 +110,21 @@
   // ---------- screens ----------
   var NAV = [['home', 'Karşılama'], ['projects', 'Uygulamalar'], ['web', 'Web siteleri'], ['about', 'Hakkımda'], ['contact', 'İletişim ve menü']];
   var SCREEN = {
-    home: function () { var u = site.ui; return [group('', '', [two(u, 'hero', 'Başlık, koyu bölüm', true), two(u, 'hero2', 'Başlık, gri bölüm', true), two(u, 'bio', 'Küçük yazı, ilk cümle', true), two(u, 'bio2', 'Küçük yazı, ikinci cümle', true), el('p', { className: 'hint', text: 'Küçük yazıyı boş bırakırsanız sayfada yalnızca başlık görünür.' })], '#top')]; },
-    projects: function () { return [group('', '', [two(site.ui, 'works', 'Bölüm başlığı')], '#work'), rows(site.projects, { go: ['projects'], at: function (p) { return '#' + CSS.escape(p.id); }, title: function (p) { return [tr(p.name), p.hidden ? 'Gizli' : tr(p.kind), chip(p, p.face)]; }, adds: [['Yeni iş ekle', function () { return { id: fresh(), name: blank(), kind: blank(), pen: PENS[site.projects.length % 6][0], face: '', logo: '' }; }]] })]; },
-    web: function () { return [group('', '', [two(site.ui, 'webs', 'Bölüm başlığı')], '#web'), rows(site.web, { go: ['web'], at: function (p) { return '#web-' + CSS.escape(p.id); }, title: function (p) { return [tr(p.name), p.hidden ? 'Gizli' : tr(p.kind), chip(p, p.icon)]; }, adds: [['Yeni web sitesi ekle', function () { return { id: fresh(), name: blank(), kind: blank(), pen: PENS[site.web.length % 6][0], host: '', icon: '' }; }]] })]; },
+    home: function () { var u = site.ui; return [group('', '', [two(u, 'hero2', 'Fotoğrafın altındaki cümle', true), pics([pic(site.prints, 'tr', 'portrait', 'Fotoğraf, Türkçe', 'giris-tr'), pic(site.prints, 'en', 'portrait', 'Fotoğraf, İngilizce', 'giris-en')]), el('p', { className: 'hint', text: 'El yazısı fotoğrafın kendisinde. Yazıyı değiştirmek için yeni bir fotoğraf yüklemeniz gerekir.' }), two(u, 'hero', 'Fotoğrafta yazan cümle', true), el('p', { className: 'hint', text: 'Sayfada ayrıca yazmaz. Google’a ve ekran okuyucu kullanan ziyaretçilere bu cümle okunur.' })], '#top')]; },
+    projects: function () { return [rows(site.projects, { go: ['projects'], at: function (p) { return '#' + CSS.escape(p.id); }, title: function (p) { return [tr(p.name), p.hidden ? 'Gizli' : tr(p.kind), chip(p, p.face, p.print)]; }, adds: [['Yeni iş ekle', function () { return { id: fresh(), name: blank(), kind: blank(), pen: PENS[site.projects.length % 6][0], print: '', logo: '' }; }]] })]; },
+    web: function () { return [rows(site.web, { go: ['web'], at: function (p) { return '#web-' + CSS.escape(p.id); }, title: function (p) { return [tr(p.name), p.hidden ? 'Gizli' : tr(p.kind), chip(p, p.icon, p.print)]; }, adds: [['Yeni web sitesi ekle', function () { return { id: fresh(), name: blank(), kind: blank(), pen: PENS[site.web.length % 6][0], host: '', print: '' }; }]] })]; },
     about: function () {
       var u = site.ui; return [
-        group('Giriş', '', [two(u, 'hi', 'Başlık, koyu bölüm', true), two(u, 'hi2', 'Başlık, gri bölüm', true)].concat(site.story.map(function (s, i) { return two(site.story, i, (i + 1) + '. paragraf', true); }), [el('p', { className: 'hint', text: 'Paragrafları boş bırakırsanız sayfada yalnızca başlık görünür.' }), pics([pic(site, 'portrait', 'portrait', 'Portre', 'portre')])]), '.me'),
+        group('Giriş', '', [two(u, 'hello', 'Çevrenizde uçuşan kelime'), el('p', { className: 'hint', text: 'En çok 10 harf görünür. Telefonda harfler yerine başlığın başında yazar.' }), two(u, 'hi', 'Başlık, ilk satır', true), two(u, 'hi2', 'Başlığın devamı', true)].concat(site.story.map(function (s, i) { return two(site.story, i, (i + 1) + '. paragraf', true); }), [el('p', { className: 'hint', text: 'Paragrafları boş bırakırsanız sayfada yalnızca başlık görünür.' }), pics([pic(site, 'portrait', 'figure', 'Fotoğraf', 'portre')]), el('p', { className: 'hint', text: 'Zemini silinmiş, saydam bir PNG yükleyin. Kenardaki mavi kalem çizgisi fotoğrafın kendisinde, yeni fotoğrafa kendiliğinden eklenmez.' })]), '.me'),
         group('Kariyer çizgisi', '', [two(u, 'jobs', 'Bölüm başlığı'), rows(site.jobs, { at: function (j, i) { return '.path li:nth-child(' + (i + 1) + ')'; }, title: function (j) { return [tr(j.place), tr(j.years)]; }, adds: [['Yeni durak ekle', function () { return { art: 'browser', years: blank(), place: blank(), role: blank(), text: blank() }; }]],
           body: function (j) { var s = el('select', { 'aria-label': 'Çizim' }, STOPS.map(function (a) { return el('option', { value: a[0], text: a[1], selected: a[0] === j.art }); })); s.onchange = function () { j.art = s.value; changed(); };
             return [two(j, 'place', 'Yer'), two(j, 'years', 'Yıllar')].concat(j.list ? [pairs(j.list, 'Okul', 'Bölüm', 'Yeni okul ekle')] : [two(j, 'role', 'Rol'), two(j, 'text', 'Açıklama', true)], [el('div', { className: 'field' }, [el('span', { className: 'label', text: 'Çizim' }), s])]); } })], '.path')]; },
     contact: function () { var u = site.ui; return [
       group('İletişim', '', [two(u, 'cta', 'Çağrı'), text(site, 'email', 'E-posta'), rows(site.links, { title: function (l) { return [l.name, l.url.replace(/^https?:\/\/(www\.)?/, '')]; }, body: function (l) { return [text(l, 'name', 'Ad'), text(l, 'url', 'Bağlantı')]; }, adds: [['Bağlantı ekle', function () { return { name: '', url: '' }; }]] })], '#contact'),
-      group('Menü', '', [two(u, 'work', 'Uygulamalar'), two(u, 'webs', 'Web siteleri'), two(u, 'me', 'Hakkımda'), two(u, 'contact', 'İletişim')], '#top'),
+      group('Menü', '', [two(u, 'work', 'İşler'), two(u, 'me', 'Hakkımda'), two(u, 'contact', 'İletişim')], '#top'),
       group('Küçük yazılar', '', [two(u, 'next', 'Proje sayfasının sonunda'), two(u, 'site', 'Proje künyesinde site bağlantısının etiketi'), two(u, 'get', 'Proje künyesinde mağaza bağlantılarının etiketi'), two(u, 'title', 'Ana sayfanın tarayıcı sekmesindeki adı')])]; }
   };
-  function chip(p, f) { var c = el('span', { className: 'chip' }, [f && el('img', { src: thumb('img/' + f + '.webp'), alt: '' })]); c.style.borderColor = p.pen; return c; }
+  function chip(p, f, shot) { var c = el('span', { className: 'chip' }, [(f || shot) && el('img', { src: thumb('img/' + (f ? f + '.webp' : shot + '.jpg')), alt: '' })]); c.style.borderColor = p.pen; return c; }
   function fresh() { return 'yeni-' + Date.now().toString(36); }
   function pairs(arr, a, b, add) { return rows(arr, { title: function (f) { return [tr(f.name), tr(f.value)]; }, body: function (f) { return [two(f, 'name', a), two(f, 'value', b)]; }, adds: [[add, function () { return { name: blank(), value: blank() }; }]] }); }
 
@@ -132,9 +132,9 @@
     var p = site[kind][i], web = kind === 'web', all = site.projects.concat(site.web), nm = two(p, 'name', 'Ad'), page = 'project.html?p=' + p.id, d = p.detail;
     nm.querySelector('input').onchange = function () { var s = slug(tr(p.name)); if (/^yeni-/.test(p.id) && s) { p.id = all.some(function (x) { return x !== p && x.id === s; }) ? s + '-2' : s; changed(); draw(); } };
     var card = [check(p, 'hidden', 'Sitede göster', true), el('p', { className: 'hint', text: 'Kapatırsanız iş sitede görünmez, ama bilgileri sitenin herkese açık dosyalarında kalır. Gizli kalması gereken bir işi eklemeyin.' }), nm, two(p, 'kind', 'Kısa açıklama'), pen(p)];
-    card.push(pics(web ? [pic(p, 'icon', 'icon', 'Sekme simgesi', p.id + '-simge')] : [pic(p, 'face', 'face', 'İkon', p.id + '-ikon'), pic(p, 'logo', 'logo', 'Logo', p.id + '-logo')]));
+    card.push(pics(web ? [pic(p, 'print', 'desk', 'Bilgisayardaki ekran', p.id + '-kart')] : [pic(p, 'print', 'screen', 'Telefondaki ekran', p.id + '-kart'), pic(p, 'logo', 'logo', 'Logo', p.id + '-logo')]));
     if (web && !d) card.push(text(p, 'host', 'Site adresi', 'Karta tıklayınca bu adres açılıyor. Boş kalırsa kart tıklanmıyor.'));
-    var out = [group('Kart', web ? 'Kart, tarayıcı sekmesi gibi simgeyi ve adı gösterir. Kare ve zemini saydam bir PNG en iyi sonucu verir.' : 'Telefonda yalnızca ikon ve logo görünür. Zemini saydam PNG yükleyin. Logo yoksa işin adı yazılır.', card, '#' + (web ? 'web-' : '') + CSS.escape(p.id), 'index.html')];
+    var out = [group('Kart', web ? 'Ana sayfadaki küçük bilgisayarda bu ekran görünür.' : 'Ana sayfadaki küçük telefonda bu ekran görünür. Ekran yoksa onun yerine logo durur.', card, '#' + (web ? 'web-' : '') + CSS.escape(p.id), 'index.html')];
     if (!d) return out.concat(group('Detay sayfası', 'Bu işin henüz detay sayfası yok.', [el('button', { type: 'button', className: 'quiet', text: 'Detay sayfası oluştur', onclick: function () {
       p.detail = { line: blank(), cover: web ? [p.img || ''] : p.shots ? [p.shots[1], p.shots[0], ''] : ['', '', ''], facts: [{ name: { tr: 'Rol', en: 'Role' }, value: { tr: 'Ürün tasarımı', en: 'Product design' } }, { name: { tr: 'Yıl', en: 'Year' }, value: blank() }], site: '', parts: [] }; changed(); draw(); setPage('project.html?p=' + p.id); } })]));
     out.push(group('Detay sayfası', 'Ekran görüntüsü yükleyince çizimi de işin kalem renginde kendiliğinden hazırlanır.', [two(d, 'line', 'Tek cümlelik tanım', true), pics(d.cover.map(function (c, n) { return pic(d.cover, n, web ? d.tall ? 'tall' : 'win' : 'phone', web ? 'Kapak' : ['Sol', 'Orta', 'Sağ'][n] + ' telefon', p.id); })), web && tall(d), text(d, 'site', 'Web adresi'), text(d, 'ios', 'App Store bağlantısı'), text(d, 'android', 'Google Play bağlantısı', 'Boş bıraktığınız bağlantı sayfada görünmez.'), el('div', { className: 'field' }, [el('span', { className: 'label', text: 'Künye' }), pairs(d.facts, 'Başlık', 'Bilgi', 'Künyeye satır ekle')])], '.case-top', page));
@@ -213,6 +213,11 @@
   var tt; function toast(msg, act, fn) { var t = $('toast'); t.replaceChildren(el('span', { text: msg })); if (act) t.append(el('button', { type: 'button', text: act, onclick: function () { t.classList.remove('on'); fn(); } })); t.classList.add('on'); clearTimeout(tt); tt = setTimeout(function () { t.classList.remove('on'); }, act ? 9000 : 6000); }
   var HEAD = '/* All copy and image names of the site. Written by the content panel (admin.html). */\nwindow.SITE = ';
   function file(json) { return HEAD + JSON.stringify(json, null, 1) + ';\n'; }
+  // a draft written before the ink design lacks its pictures and words; they come from the site as it is now
+  function upgrade(s) {
+    if (s.prints) return s; s.prints = copy(site.prints); s.portrait = site.portrait; ['hello', 'work', 'hi', 'hi2'].forEach(function (k) { s.ui[k] = copy(site.ui[k]); });
+    ['projects', 'web'].forEach(function (k) { s[k].forEach(function (x) { var n = site[k].filter(function (y) { return y.id === x.id; })[0]; x.print = n && n.print || ''; }); }); return s;
+  }
   function saved(msg) { base = JSON.stringify(site); overwrite = false; put('draft', null); status(); toast(msg); }
 
   // ---------- publishing ----------
@@ -255,7 +260,7 @@
     key = k; await api('git/blobs', { content: 'panel', encoding: 'utf-8' }); // a loose blob proves that the key may write; it changes nothing on the site
     var now = await latest(); forget(); key = k; try { (keepIt ? localStorage : sessionStorage).setItem('panel-key', k); } catch (e) {}
     site = now.json; base = JSON.stringify(site); document.body.classList.remove('locked');
-    var d = await get('draft'); if (d && d.base === base) { site = d.site; Object.keys(d.images).forEach(addImage(d.images)); } else if (d) stale = d;
+    var d = await get('draft'); if (d) upgrade(d.site); if (d && d.base === base) { site = d.site; Object.keys(d.images).forEach(addImage(d.images)); } else if (d) stale = d;
     draw(); push('');
   }
   $('login').onsubmit = async function (e) {
