@@ -14,6 +14,16 @@
     var k = [0, 1, 2].map(function (i) { return D.wobble(d, seed + i * 19, amp, step); });
     return '<path d="' + k[0] + '" data-k="' + k.join('|') + '" stroke-width="' + w + '"/>';
   }
+  // A name swiped over with the marker, inked like the letters: full ink, a paler middle, a darker line where two strokes meet and a dry streak.
+  function swatch(name, n) {
+    var w = Math.round(name.length * 8 + 36), s = 40 + n * 23, x = function (f) { return (w * f).toFixed(1); };
+    function p(d, k, width, color, a, amp) { return '<path d="' + D.wobble(d, s + k, amp, 18) + '" stroke="' + color + '" stroke-width="' + width + '" stroke-opacity="' + a + '"/>'; }
+    return '<svg class="swatch" viewBox="0 0 ' + w + ' 38" preserveAspectRatio="none" aria-hidden="true">' +
+      p('M6 8L' + (w - 8) + ' 7L7 19L' + (w - 7) + ' 18L6 30L' + (w - 7) + ' 31', 0, 13.5, '#2A50D8', 1, 1.1) +
+      p('M' + x(.1 + n * .05) + ' 7.6L' + x(.8) + ' 7.2', 1, 3.4, '#96BEFF', .22, .7) + p('M' + x(.16) + ' 31L' + x(.72 + n * .06) + ' 31.4', 2, 3.4, '#96BEFF', .2, .7) +
+      p('M' + x(.3 - n * .08) + ' 13L' + x(.8) + ' 12.6', 3, 1.5, '#0E26B0', .42, .5) + p('M' + x(.14) + ' 25.4L' + x(.56 + n * .1) + ' 25', 4, 1.5, '#0E26B0', .42, .5) +
+      p('M' + x(.56) + ' 4.4L' + x(.88) + ' 4', 5, .8, '#F8F7F6', .7, .4) + p('M' + x(.12) + ' 33.8L' + x(.34) + ' 34.2', 6, .8, '#F8F7F6', .6, .4) + '</svg>';
+  }
   function frame() {
     return '<svg class="line" viewBox="-16 -16 422 880" aria-hidden="true">' + ink(D.rr(-3, -3, 396, 854, 54), 7, 2.4, 24) +
       ink(D.line(-12, 170, -12, 206) + D.line(-12, 232, -12, 294) + D.line(402, 220, 402, 318), 5, 1.4, 20) + '</svg>';
@@ -75,7 +85,15 @@
   // phones: the links sit behind three marker strokes and open as a full sheet of paper
   // small signs in front of the links, 24 by 24, from the same pen
   var ICONS = { work: 'M7 2.5H16Q18 2.5 18 4.5V19.5Q18 21.5 16 21.5H7Q5 21.5 5 19.5V4.5Q5 2.5 7 2.5M10 18.3H13', me: 'M11.5 3.2Q15.6 3.2 15.6 7.5Q15.6 11.8 11.5 11.8Q7.4 11.8 7.4 7.5Q7.4 3.2 11.5 3.2M3.5 21Q4.2 14.8 11.5 14.8Q18.8 14.8 19.6 21', contact: 'M2.5 5H21.5V18.8H2.5V5L12 12.8L21.5 5', lang: 'M12 2.8Q21 2.8 21 12Q21 21.2 12 21.2Q3 21.2 3 12Q3 2.8 12 2.8M12 2.8Q7.3 7 7.3 12Q7.3 17 12 21.2Q16.7 17 16.7 12Q16.7 7 12 2.8M3.2 12H20.8' };
-  function icon(k) { return '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">' + ink(ICONS[k], 2, .35, 4) + '</svg>'; }
+  // The small drawings in front of the menu links are resting. true brings them back.
+  var MENU_ICONS = false;
+  function icon(k) { return !MENU_ICONS ? '' : '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">' + ink(ICONS[k], 2, .35, 4) + '</svg>'; }
+  // Wide screens: the language stands at the bottom left. Where the drawn field begins it stays above the horizon, so it never sinks into the grass.
+  function rest() {
+    var l = document.getElementById('lang'), f = document.querySelector('.field'); if (!l || !f) return;
+    l.style.setProperty('--rise', Math.max(0, Math.round(innerHeight - f.getBoundingClientRect().bottom + f.offsetWidth * .2 - 30)) + 'px');
+  }
+  function word(v) { return '<span class="t" data-t="' + esc(plain(v)) + '">' + T(v) + '</span>'; } // under the pointer a menu word turns into Buray's hand
   function menuWire() {
     var b = document.querySelector('.burger'), nav = document.getElementById('menu'), root = document.documentElement;
     function set(on) {
@@ -87,7 +105,7 @@
     // the menu that stands still on wide screens marks Contact while the last section fills the screen
     if (menuWire.end) menuWire.end.disconnect(); menuWire.end = new IntersectionObserver(function (es) { nav.classList.toggle('at-end', es[es.length - 1].isIntersecting); }, { rootMargin: '-45% 0px -45% 0px' }); menuWire.end.observe(document.getElementById('contact'));
     set(false); menuWire.close = function () { if (root.classList.contains('menu-open')) { set(false); return b; } };
-    if (menuWire.on) return; menuWire.on = 1;
+    rest(); if (menuWire.on) return; menuWire.on = 1; addEventListener('scroll', rest, { passive: true }); addEventListener('resize', rest);
     addEventListener('keydown', function (e) { var was = e.key === 'Escape' && menuWire.close(); if (was) was.focus(); });
     addEventListener('pageshow', function () { menuWire.close(); });
     matchMedia('(min-width: 761px)').addEventListener('change', function () { menuWire.close(); });
@@ -188,10 +206,10 @@
     var under = '<svg class="under" viewBox="0 0 200 12" preserveAspectRatio="none" aria-hidden="true">' + ink('M3 6H197', 4.5, 1.6, 30) + '</svg>'; // marks the open page, in the phone menu only
     app.innerHTML = '<header><a class="name" href="' + (base || '#top') + '">Buray Yüksel</a>' +
         '<button type="button" class="burger" aria-expanded="false" aria-controls="menu"><svg viewBox="0 0 34 28" aria-hidden="true">' + ink('M4 5H30', 3.4, .8, 9) + ink('M4 14H25', 3.4, .8, 9) + ink('M4 23H29', 3.4, .8, 9) + '</svg></button>' +
-        '<nav id="menu"><a class="only-menu" href="' + base + '#work"' + (home ? ' aria-current="page"' : '') + '>' + icon('work') + T(u.work) + under + '</a><a href="about.html"' + (page === 'about' ? ' aria-current="page"' : '') + '>' + icon('me') + T(u.me) + under + '</a><a class="nav-contact" href="#contact">' + icon('contact') + T(u.contact) + under + '</a>' +
-        '<button type="button" id="lang" aria-label="' + (lang === 'tr' ? 'English' : 'Türkçe') + '">' + icon('lang') + '<span>' + (lang === 'tr' ? 'EN' : 'TR') + '</span><span class="only-menu">' + (lang === 'tr' ? 'English' : 'Türkçe') + '</span></button></nav></header>' +
+        '<nav id="menu"' + (MENU_ICONS ? '' : ' class="bare"') + '><a class="only-menu" href="' + base + '#work"' + (home ? ' aria-current="page"' : '') + '>' + icon('work') + word(u.work) + under + '</a><a href="about.html"' + (page === 'about' ? ' aria-current="page"' : '') + '>' + icon('me') + word(u.me) + under + '</a><a class="nav-contact" href="#contact">' + icon('contact') + word(u.contact) + under + '</a>' +
+        '<button type="button" id="lang" aria-label="' + (lang === 'tr' ? 'English' : 'Türkçe') + '">' + icon('lang') + '<span>' + word(lang === 'tr' ? 'EN' : 'TR') + '</span><span class="only-menu">' + word(lang === 'tr' ? 'English' : 'Türkçe') + '</span></button></nav></header>' +
       '<main id="top"' + (one ? pen(item) : '') + '>' + (home ? homePage(u) : one ? projectPage(u) : page === 'about' ? aboutPage(u) : '') +
-      '<section class="end" id="contact"><div class="last"><div><h2>' + T(u.cta) + '</h2><a class="mail" href="mailto:' + esc(S.email) + '">' + esc(S.email) + '</a></div><nav class="pages"><a href="' + (base || 'index.html') + '">' + T(u.work) + '</a>' + (INDEX ? '<a href="' + base + '#index">Index</a>' : '') + '<a href="about.html">' + T(u.me) + '</a></nav><nav>' + S.links.map(function (l) { return '<a href="' + url(l.url) + '" target="_blank" rel="noopener">' + esc(l.name) + '</a>'; }).join('') + '</nav></div><canvas class="field" aria-hidden="true"></canvas></section></main>' + (!INDEX ? '' : '<div class="switch"><a href="' + (base || 'index.html') + '">' + T(u.work) + '</a><a href="' + base + '#index">Index</a></div>');
+      '<section class="end" id="contact"><div class="last"><h2>' + T(u.cta) + '</h2><a class="mail" href="mailto:' + esc(S.email) + '">' + esc(S.email) + '</a><svg class="rule" viewBox="0 0 240 8" aria-hidden="true">' + ink('M3 4H237', 1.3, .9, 26) + '</svg><nav>' + S.links.map(function (l, i) { return '<a href="' + url(l.url) + '" target="_blank" rel="noopener">' + swatch(l.name, i % 3) + esc(l.name) + '</a>'; }).join('') + '</nav></div><canvas class="field" aria-hidden="true"></canvas></section></main>' + (!INDEX ? '' : '<div class="switch"><a href="' + (base || 'index.html') + '">' + T(u.work) + '</a><a href="' + base + '#index">Index</a></div>');
     document.getElementById('lang').onclick = function () { lang = lang === 'tr' ? 'en' : 'tr'; if (framed) parent.postMessage({ type: 'lang', lang: lang }, '*'); else try { localStorage.setItem('lang', lang); } catch (e) {} render(); };
     wire();
   }
